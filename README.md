@@ -100,3 +100,7 @@ Le varianti vengono cancellate dopo la misura. Il Laboratorio mostra i comandi p
 - `server.py`: server locale, uso degli strumenti di llama.cpp e laboratorio.
 - `web/`: la pagina. Ogni testo è scritto nelle due lingue affiancate: `tx(italiano, inglese)`.
 - `test_app.py`: con l'app avviata, `.venv/bin/python test_app.py` controlla che il calcolo in numpy dia le stesse probabilità di llama.cpp.
+
+## Licenza
+
+[MIT](LICENSE)
