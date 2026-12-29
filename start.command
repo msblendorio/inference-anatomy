@@ -2,14 +2,14 @@
 # Doppio clic nel Finder, oppure: bash start.command
 set -e
 cd "$(dirname "$0")"
-command -v llama-server >/dev/null || { echo "Manca llama.cpp: brew install llama.cpp"; exit 1; }
+command -v llama-server >/dev/null || { echo "llama.cpp is missing: brew install llama.cpp"; exit 1; }
 if [ ! -x .venv/bin/python ]; then
-  echo "Primo avvio: preparo l'ambiente..."
+  echo "First start: setting up the environment..."
   python3 -m venv .venv
   .venv/bin/python -m pip install -q -r requirements.txt
 fi
 if [ ! -f data/eval.txt ]; then
-  echo "Scarico i testi per misurare la qualità (WikiText-2, 5 MB)..."
+  echo "Downloading the texts used to measure quality (WikiText-2, 5 MB)..."
   mkdir -p data
   curl -fsSL -o data/w.zip https://huggingface.co/datasets/ggml-org/ci/resolve/main/wikitext-2-raw-v1.zip
   unzip -p data/w.zip wikitext-2-raw/wiki.valid.raw > data/calibration.txt

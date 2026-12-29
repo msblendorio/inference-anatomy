@@ -91,7 +91,7 @@ Variants are deleted after being measured. The Lab shows the commands to recreat
 
 | Problem | Solution |
 |---|---|
-| The terminal says the port is busy ("La porta 8765 è occupata") | The app may already be open. Otherwise use another port: `bash start.command 8775` |
+| "Port 8765 is busy" | The app may already be open. Otherwise use another port: `bash start.command 8775` |
 | The app says another operation is running | The Lab is measuring: wait, or press Stop |
 | A model cannot be selected | It is not GGUF: look on ollama.com for a tag with `fp16`, `q8_0` or `gguf` |
 | `data` takes up a lot of space | You can delete `data/f16`: it holds 16-bit copies that the app recreates when needed |

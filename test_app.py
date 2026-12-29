@@ -30,8 +30,8 @@ for m in post("models"):
         r = post("forward", model=m["name"], prompt=prompt)
         diff = max(abs(t["p"] - t["ref"]) for t in r["top"][:5] if t["ref"] is not None)
         same = r["top"][0]["ref"] == max(t["ref"] or 0 for t in r["top"])
-        print(f"{m['name']:<16} {r['seconds']:.2f}s  scarto max {diff:.4f}  top-1 {'=' if same else '≠'}  {r['top'][0]['piece']!r}")
+        print(f"{m['name']:<16} {r['seconds']:.2f}s  max gap {diff:.4f}  top-1 {'=' if same else '≠'}  {r['top'][0]['piece']!r}")
         worst = max(worst, diff)
 if worst > 0.03:
-    sys.exit(f"FALLITO: scarto {worst:.3f}")
+    sys.exit(f"FAILED: gap {worst:.3f}")
 print("OK")

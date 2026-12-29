@@ -447,9 +447,9 @@ if __name__ == "__main__":
     except OSError as e:
         if e.errno != errno.EADDRINUSE:
             raise
-        sys.exit(f"La porta {PORT} è occupata: forse l'app è già aperta su http://localhost:{PORT}\n"
-                 f"Altrimenti scegli un'altra porta: bash start.command {PORT + 10}")
-    print(f"Inference Anatomy: http://localhost:{PORT}  (Ctrl+C per chiudere)")
+        sys.exit(f"Port {PORT} is busy: the app may already be open at http://localhost:{PORT}\n"
+                 f"Otherwise choose another port: bash start.command {PORT + 10}")
+    print(f"Inference Anatomy: http://localhost:{PORT}  (Ctrl+C to quit)")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
