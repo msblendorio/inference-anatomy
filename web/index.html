@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Inference Anatomy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="status-bar">
+  <div class="mod"><span class="lbl" data-en="Model">Modello</span><select id="model" aria-label="Modello" data-en-label="Model"></select><span id="card"></span></div>
+  <div class="stat"><span class="lbl" data-en="Disk">Disco</span><b id="r-disk">–</b></div>
+  <div class="stat"><span class="lbl" data-en="Bits per weight">Bit per peso</span><b id="r-bits">–</b></div>
+  <div class="stat" title="Token generati al secondo dal file originale, dall'ultima prova di laboratorio" data-en-title="Tokens generated per second by the original file, from the latest lab run"><span class="lbl" data-en="Measured writing">Scrittura misurata</span><b id="r-speed">–</b></div>
+  <button id="lang" lang="en" data-en="Italiano" title="Switch to English" data-en-title="Passa all'italiano">English</button>
+</header>
+<main>
+  <nav id="tabs" aria-label="Sezioni" data-en-label="Sections"></nav>
+  <div class="workspace"><div id="view"></div></div>
+</main>
+<div id="pop" class="pop" role="status" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
