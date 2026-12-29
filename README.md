@@ -1,106 +1,110 @@
 # Inference Anatomy
 
-**Come un modello GGUF genera testo, e quanto si può comprimere prima che cambi.**
+**How a GGUF model generates text, and how far you can compress it before it changes.**
 
-App web locale per studiare l'inferenza sui modelli che hai già in [Ollama](https://ollama.com): che cosa c'è nel file, che cosa succede layer per layer, e quale quantizzazione è più veloce a parità di qualità. Testi e modelli restano sul computer. L'interfaccia è in italiano e in inglese: si cambia col pulsante in alto a destra. Sorella di LLM Anatomy e JEPA Anatomy.
+A local web app to study inference on the models you already have in [Ollama](https://ollama.com): what is in the file, what happens layer by layer, and which quantization is fastest for the same quality. Texts and models stay on your computer. The interface is in English and Italian: switch with the button at the top right. A sibling of [LLM Anatomy](https://github.com/msblendorio/llm-anatomy) and [JEPA Anatomy](https://github.com/msblendorio/jepa-anatomy).
 
-![Il laboratorio: undici varianti di Llama 3.2 1B confrontate per velocità e perdita di qualità](img/laboratorio.png)
+![The Lab: eleven variants of Llama 3.2 1B compared by speed and quality loss](img/lab.png)
 
-## Che cosa serve
+## What you need
 
-- macOS (provata su un Mac con chip Apple)
-- Python 3.10 o successivo
+- macOS (tested on a Mac with Apple silicon)
+- Python 3.10 or later
 - Ollama
 - llama.cpp: `brew install llama.cpp`
 
-## 1. Scarica un modello
+## 1. Download a model
 
 ```bash
 ollama pull llama3.2:1b-instruct-fp16
 ```
 
-È quello consigliato: piccolo, noto e a 16 bit, quindi un buon riferimento per misurare la perdita. Altri adatti, tutti GGUF a 16 bit:
+This is the recommended one: small, well known and 16-bit, so it is a good reference for measuring the loss. Other good choices, all 16-bit GGUF:
 
-| Modello | Download | Perché |
+| Model | Download | Why |
 |---|---|---|
-| `qwen3:0.6b-fp16` | 1,5 GB | Il più leggero |
-| `gemma3:1b-it-fp16` | 2,0 GB | Un'architettura un po' diversa |
-| `qwen3:1.7b-fp16` | 4,1 GB | Una via di mezzo |
-| `llama3.2:3b-instruct-fp16` | 6,4 GB | Per vedere se un modello più grande tollera meglio pochi bit |
+| `qwen3:0.6b-fp16` | 1.5 GB | The lightest |
+| `gemma3:1b-it-fp16` | 2.0 GB | A slightly different architecture |
+| `qwen3:1.7b-fp16` | 4.1 GB | A middle ground |
+| `llama3.2:3b-instruct-fp16` | 6.4 GB | To see whether a larger model copes better with few bits |
 
-## 2. Avvia l'app
+## 2. Start the app
 
 ```bash
+git clone https://github.com/msblendorio/inference-anatomy.git
+cd inference-anatomy
 bash start.command
 ```
 
-Il primo avvio prepara l'ambiente Python e scarica circa 5 MB di testo per le misure. Poi si apre http://localhost:8765. Per usare un'altra porta: `bash start.command 8775`. Per chiudere: `Ctrl+C`.
+The first start sets up the Python environment and downloads about 5 MB of text for the measurements. Then http://localhost:8765 opens. To use another port: `bash start.command 8775`. To quit: `Ctrl+C`.
 
-## 3. Le schede
+## 3. The tabs
 
-| Scheda | Che cosa mostra |
+| Tab | What it shows |
 |---|---|
-| **Il file GGUF** | La mappa del file in scala, i tensori con il loro formato, i metadati |
-| **Dal prompt al token** | Token, attention, previsione a ogni layer e contributo dei layer, calcolati in numpy sui pesi veri e confrontati con llama.cpp |
-| **La generazione** | Le alternative di ogni token, l'effetto di temperatura, top-k e top-p, la velocità di lettura e scrittura, la memoria della KV cache |
-| **Laboratorio** | Crea le varianti quantizzate, ne misura velocità e fedeltà e indica la più veloce entro la perdita che accetti |
-| **Sensibilità** | Quali gruppi di tensori sopportano meno bit |
-| **Microscopio** | Che cosa succede ai singoli pesi al variare di bit e blocchi |
+| **The GGUF file** | The map of the file to scale, the tensors with their format, the metadata |
+| **From prompt to token** | Tokens, attention, the prediction at each layer and what each layer contributes, computed in numpy on the real weights and compared with llama.cpp |
+| **Generation** | The alternatives for each token, the effect of temperature, top-k and top-p, reading and writing speed, KV cache memory |
+| **Lab** | Creates the quantized variants, measures their speed and fidelity, and picks the fastest within the loss you accept |
+| **Sensitivity** | Which groups of tensors tolerate fewer bits |
+| **Microscope** | What happens to individual weights as bits and blocks change |
 
-I nomi dei formati sottolineati con i puntini hanno una spiegazione: passaci sopra il mouse o raggiungili col tasto Tab.
+Format names with a dotted underline have an explanation: hover over them or reach them with the Tab key.
 
-## Un esempio: Llama 3.2 1B
+## An example: Llama 3.2 1B
 
-Misure su un Apple M5 Pro con 64 GB, a partire dal file F16 (2,47 GB, 47,9 token/s):
+Measured on an Apple M5 Pro with 64 GB, starting from the F16 file (2.47 GB, 47.9 tokens/s):
 
-| Variante | Dimensione | Velocità | Divergenza KL | Stesso primo token |
+| Variant | Size | Speed | KL divergence | Same top token |
 |---|---|---|---|---|
-| Q8_0 | 1,31 GB | 1,24× | 0,0005 | 98,8% |
-| Q6_K | 1,01 GB | 1,90× | 0,0053 | 96,2% |
-| Q5_K_M + imatrix | 904 MB | 1,74× | 0,0103 | 94,7% |
-| **Q4_K_M + imatrix** | **800 MB** | **2,04×** | **0,0317** | **90,6%** |
-| Q4_0 | 763 MB | 2,37× | 0,1239 | 82,4% |
-| Q3_K_M + imatrix | 683 MB | 2,02× | 0,0964 | 84,6% |
-| Q2_K | 573 MB | 2,32× | 0,8770 | 54,7% |
+| Q8_0 | 1.31 GB | 1.24× | 0.0005 | 98.8% |
+| Q6_K | 1.01 GB | 1.90× | 0.0053 | 96.2% |
+| Q5_K_M + imatrix | 904 MB | 1.74× | 0.0103 | 94.7% |
+| **Q4_K_M + imatrix** | **800 MB** | **2.04×** | **0.0317** | **90.6%** |
+| Q4_0 | 763 MB | 2.37× | 0.1239 | 82.4% |
+| Q3_K_M + imatrix | 683 MB | 2.02× | 0.0964 | 84.6% |
+| Q2_K | 573 MB | 2.32× | 0.8770 | 54.7% |
 
-- **Per restare molto vicini all'originale:** Q6_K, quasi il doppio della velocità con una perdita minima.
-- **Per il miglior compromesso:** Q4_K_M con imatrix.
-- **Sotto i 4 bit non conviene:** Q3_K_M perde fedeltà e non è più veloce di Q4_K_M.
-- **Più piccolo non vuol dire sempre più veloce:** Q5_K_M occupa meno di Q6_K, ma qui è più lento.
+- **To stay very close to the original:** Q6_K, almost twice the speed with minimal loss.
+- **For the best compromise:** Q4_K_M with imatrix.
+- **Going below 4 bits does not pay off here:** Q3_K_M loses fidelity and is no faster than Q4_K_M.
+- **Smaller does not always mean faster:** Q5_K_M takes less space than Q6_K, but is slower here.
 
-## Come si misura
+## How it measures
 
-- **Velocità:** `llama-bench`, 512 token in lettura e 128 in scrittura, media di 5 ripetizioni. Il guadagno è rispetto all'originale misurato nella stessa sessione.
-- **Fedeltà:** `llama-perplexity` confronta le probabilità della variante con quelle dell'originale su 16 blocchi da 512 token di WikiText-2. La *divergenza KL* è zero se sono identiche; *stesso primo token* dice quanto spesso coincide la scelta più probabile.
-- **imatrix:** la matrice di importanza è calcolata su una parte diversa di WikiText-2, così il testo di prova resta nuovo.
-- **Scelta:** vince la variante più veloce entro il limite; se la differenza di velocità è nel rumore, vince la più fedele. Il limite iniziale di 0,05 è una convenzione dell'app: spostalo secondo le tue esigenze.
+- **Speed:** `llama-bench`, 512 tokens read and 128 written, average of 5 runs. The gain is relative to the original measured in the same session.
+- **Fidelity:** `llama-perplexity` compares the variant's probabilities with the original's on 16 blocks of 512 tokens from WikiText-2. *KL divergence* is zero when they are identical; *same top token* tells how often the most likely choice matches.
+- **imatrix:** the importance matrix is computed on a different part of WikiText-2, so the test text stays unseen.
+- **Pick:** the fastest variant within the limit wins; if the speed difference is within the noise, the most faithful one wins. The initial limit of 0.05 is a convention of this app: move it to suit your needs.
 
-Le varianti vengono cancellate dopo la misura. Il Laboratorio mostra i comandi per ricreare quella scelta e aggiungerla a Ollama.
+Variants are deleted after being measured. The Lab shows the commands to recreate the chosen one and add it to Ollama.
 
-## Limiti
+## Limits
 
-- **Solo GGUF.** I modelli che Ollama salva in safetensors compaiono nel menu, ma non si possono scegliere.
-- **Dal prompt al token** supporta le architetture llama, qwen3 e gemma3, con prompt fino a 48 token, e usa circa 4 GB di RAM per miliardo di parametri.
-- **La perdita è relativa al file di partenza.** Se è già a 4 bit, la prova dice poco.
-- **La qualità è misurata su testo enciclopedico in inglese.** Per un altro uso sostituisci `data/eval.txt` e `data/calibration.txt` con testi tuoi, diversi tra loro, poi cancella `data/results` e `data/imatrix-*`.
-- **Le velocità dipendono dal computer** e da che cos'altro è in esecuzione.
+- **GGUF only.** Models that Ollama stores as safetensors are listed in the menu but cannot be selected.
+- **From prompt to token** supports the llama, qwen3 and gemma3 architectures, with prompts of up to 48 tokens, and uses about 4 GB of RAM per billion parameters.
+- **The loss is relative to the starting file.** If that is already 4-bit, the test says little.
+- **Quality is measured on English encyclopedic text.** For another use, replace `data/eval.txt` and `data/calibration.txt` with your own texts, different from each other, then delete `data/results` and `data/imatrix-*`.
+- **Speeds depend on the computer** and on what else is running.
 
-## Problemi comuni
+## Common problems
 
-| Problema | Soluzione |
+| Problem | Solution |
 |---|---|
-| "La porta 8765 è occupata" | L'app forse è già aperta. Altrimenti usa un'altra porta: `bash start.command 8775` |
-| "Un'altra operazione è in corso" | Il Laboratorio sta misurando: aspetta o premi Interrompi |
-| Un modello non si può scegliere | Non è in GGUF: cerca su ollama.com un tag `fp16`, `q8_0` o `gguf` |
-| `data` occupa molto spazio | Puoi cancellare `data/f16`: contiene copie a 16 bit che l'app ricrea quando servono |
+| The terminal says the port is busy ("La porta 8765 è occupata") | The app may already be open. Otherwise use another port: `bash start.command 8775` |
+| The app says another operation is running | The Lab is measuring: wait, or press Stop |
+| A model cannot be selected | It is not GGUF: look on ollama.com for a tag with `fp16`, `q8_0` or `gguf` |
+| `data` takes up a lot of space | You can delete `data/f16`: it holds 16-bit copies that the app recreates when needed |
 
-## Il codice
+## The code
 
-- `engine.py`: lettura del GGUF e transformer in numpy, scritto per essere letto.
-- `server.py`: server locale, uso degli strumenti di llama.cpp e laboratorio.
-- `web/`: la pagina. Ogni testo è scritto nelle due lingue affiancate: `tx(italiano, inglese)`.
-- `test_app.py`: con l'app avviata, `.venv/bin/python test_app.py` controlla che il calcolo in numpy dia le stesse probabilità di llama.cpp.
+- `engine.py`: the GGUF reader and the transformer in numpy, written to be read.
+- `server.py`: the local server, the use of the llama.cpp tools and the lab.
+- `web/`: the page. Every text is written in both languages side by side: `tx(italian, english)`.
+- `test_app.py`: with the app running, `.venv/bin/python test_app.py` checks that the numpy computation gives the same probabilities as llama.cpp.
 
-## Licenza
+Comments in the code are in Italian.
 
-[MIT](LICENSE)
+## License
+
+[MIT](LICENSE). Each model downloaded with Ollama has its own license.
